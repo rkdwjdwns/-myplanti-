@@ -1,0 +1,125 @@
+:root{
+  --text:#2d3a34; --muted:#6b7c71;
+  --primary:#e0578e; --primary-weak:#f8e5ee;
+  --bg:#ffffff; --shadow:0 10px 30px rgba(0,0,0,.08);
+  --border:#eee;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'SUIT',system-ui,Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:#e0578e;text-decoration:none}
+a:hover{text-decoration:underline}
+.small{font-size:12px}
+.mt-12{margin-top:12px}
+
+/* ===== 인증(로그인/회원가입) 공통 ===== */
+.auth-body{
+  background:#fef0f5; min-height:100vh; display:flex; align-items:center; justify-content:center;
+}
+.auth-box{
+  width:min(380px, 92vw); background:#fff; padding:32px; border-radius:16px;
+  box-shadow:var(--shadow); border:1px solid var(--border); text-align:center;
+}
+.auth-title{margin:0 0 6px; font-family:'Playfair Display',serif}
+.auth-sub{margin:0 0 16px; color:var(--muted)}
+.input{
+  width:100%; padding:12px; margin-top:10px; border:1px solid var(--border); border-radius:10px;
+}
+.btn{border:none;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;line-height:1}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-ghost{border:1px solid var(--border); background:#fff; border-radius:999px; padding:10px 16px; font-weight:700; cursor:pointer}
+/* 폼 내 버튼은 동일 높이/정렬 */
+.form .btn,.form .btn-primary,.form .btn-ghost{height:40px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;margin-top:0}
+.btn-logout{border:1px solid var(--border); background:#fff; border-radius:999px;}
+
+/* ===== 상단 ===== */
+header{
+  position:sticky;top:0;z-index:10;background:rgba(255,255,255,.8);
+  backdrop-filter:saturate(180%) blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.bar{
+  max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+}
+.logo{font-weight:700}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{
+  border:none;background:transparent;padding:8px 12px;border-radius:999px;cursor:pointer;
+  color:var(--text);position:relative; outline-offset:2px;
+}
+.tab:hover::after{content:"";position:absolute;left:10px;right:10px;bottom:5px;height:2px;background:var(--primary)}
+.tab[aria-selected="true"]{ background:var(--primary-weak);font-weight:700; }
+.tab:focus-visible{box-shadow:0 0 0 3px rgba(224,87,142,.25)}
+
+/* ===== 히어로 ===== */
+.hero{
+  height:56vh;min-height:420px;display:flex;align-items:center;justify-content:center;
+  background:url('https://images.unsplash.com/photo-1496065187959-7f07b8353c55?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat;
+  position:relative;color:#fff;text-align:center;
+}
+.hero::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35);pointer-events:none}
+.hero > div{position:relative;z-index:1;padding:12px}
+h1{font-family:'Playfair Display',serif;margin:0 0 6px;font-size:44px}
+.sub{opacity:.95;margin:0 0 16px}
+.search{display:flex;gap:8px;justify-content:center;position:relative;z-index:2}
+.search-field{position:relative;display:inline-block}
+.search-field input{width:min(520px,78vw);padding:20px 64px 20px 22px;border:1px solid var(--border);border-radius:999px;background:#fff;pointer-events:auto}
+.search-field .search-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:#fff;color:#666;width:44px;height:44px;border-radius:50%;cursor:pointer}
+.search-field .search-btn:hover{background:#fafafa}
+
+/* ===== 메인 ===== */
+main{max-width:1080px;margin:28px auto;padding:0 16px}
+.panel{display:none;animation:fade .2s ease}
+.panel.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--border)}
+.card img{width:100%;height:140px;object-fit:cover}
+.card .b{padding:12px}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 게시판 글쓰기 버튼 우측 정렬 */
+.board-actions{display:flex;justify-content:flex-end;margin-top:10px}
+
+@keyframes fade{from{opacity:0} to{opacity:1}}
+
+/* 폼/레이아웃 */
+.form{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:14px}
+.form label{display:block;margin:8px 0 6px}
+.form input,.form select,.form textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px
+}
+
+/* 꽃다발 추천 결과: 입력 폼과 같은 폭 유지 */
+.bq-result{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* 달력 */
+.calendar{border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.cal-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fafafa;border-bottom:1px solid var(--border)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-grid > div{min-height:64px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px}
+.cal-grid > div:nth-child(7n){border-right:none}
+
+/* 게시판 목록 - 단일 컬럼 */
+.board-list{display:flex;flex-direction:column;gap:10px}
+.board-list .card{max-width:720px}
+
+/* 게시판: 리스트 스타일 */
+.board-ul{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fffdf3}
+.board-item{display:block;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;background:transparent}
+.board-item:last-child{border-bottom:none}
+.board-item:nth-child(odd){background:#fffbed}
+.board-item:hover{background:#fff6cc}
+.board-row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.board-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+.board-meta{color:var(--muted);font-size:12px}
+.my-badge{background:#f0e6ff;color:#6b4bd3;padding:2px 6px;border-radius:999px;margin-left:6px;font-size:11px}
+
+/* 달력 셀 썸네일(원형) */
+.cal-thumb{
+  width:64px; height:64px; object-fit:cover; border-radius:50%;
+  display:block; margin:6px auto 4px; border:1px solid var(--border);
+}
+
+/* 푸터 */
+footer{border-top:1px solid var(--border);margin-top:36px;padding:16px;text-align:center;color:var(--muted)}

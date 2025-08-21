@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  {% load static %}
+  <meta charset="UTF-8">
+  <title>꽃/식물 검색</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=SUIT:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+</head>
+
+<body>
+  <header>
+    <div class="bar">
+      <a href="{% url 'main_search' %}" class="logo">← 돌아가기</a>
+      <span style="font-weight:600;">꽃/식물 검색</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="search">
+      <input id="keyword" placeholder="꽃/식물 이름 꽃말 입력" />
+      <button type="button" class="btn btn-primary" id="btnSearch">검색</button>
+    </div>
+  </section>
+
+  <main>
+    <div id="resultWrap" class="cards"></div>
+  </main>
+
+  <script src="{% static 'accounts/js/flowers.js' %}"></script>
+  <script src="{% static 'accounts/js/search.js' %}"></script>
+</body>
+
+</html>

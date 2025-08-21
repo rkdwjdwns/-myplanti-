@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  {% load static %}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>오늘의 꽃말 | 사이트</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=SUIT:wght@400;600;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}" />
+</head>
+
+<body>
+  <!-- 헤더 -->
+  <header>
+    <div class="bar">
+      <a class="logo" href="{% url 'main_search' %}">오늘의 꽃말</a>
+      <nav class="tabs">
+        <button id="tab-home" class="tab" data-target="home">메인</button>
+        <button id="tab-reco" class="tab" data-target="reco">추천</button>
+        <button id="tab-shops" class="tab" data-target="shops">꽃다발 추천</button>
+        <button id="tab-board" class="tab" data-target="board">게시판</button>
+        <button id="tab-cal" class="tab" data-target="calendar">달력</button>
+        <button id="tab-mypage" class="tab" data-target="mypage">마이</button>
+        <!-- 로그인/로그아웃 -->
+        {% if is_logged_in %}
+        <button id="logoutBtn" class="tab" type="button">로그아웃</button>
+        {% else %}
+        <button id="loginBtn" class="tab" type="button">로그인</button>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const loginBtn = document.getElementById('loginBtn');
+      if (loginBtn) loginBtn.addEventListener('click', () => { window.location.href = "{% url 'index' %}"; });
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.addEventListener('click', async () => {
+        try { await fetch('/api/auth/logout/', { method: 'POST' }); } catch { }
+        window.location.reload();
+      });
+
+      const heroInput = document.getElementById('q');
+      const heroBtn = document.getElementById('heroSearch');
+      const heroGoBtn = document.getElementById('heroGoSearch');
+
+      // 추천 보기 버튼은 디자인 그대로 추천 탭 전환만 수행
+      if (heroBtn) heroBtn.addEventListener('click', () => {
+        if (typeof setActiveTab === 'function') {
+          setActiveTab('reco');
+        } else {
+          const mainEl = document.querySelector('main');
+          if (mainEl) window.scrollTo({ top: mainEl.offsetTop - 8, behavior: 'smooth' });
+        }
+      });
+
+      // 검색: 입력창에서 Enter만으로 동작
+      function goSearch() {
+        if (!heroInput) return;
+        const keyword = (heroInput.value || '').trim();
+        if (keyword) {
+          window.location.href = "{% url 'flower_detail' %}?q=" + encodeURIComponent(keyword);
+        }
+      }
+      if (heroInput) heroInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goSearch(); });
+      if (heroGoBtn) heroGoBtn.addEventListener('click', goSearch);
+    });
+  </script>
+
+
+  <!-- 히어로 -->
+  <section class="hero" id="home">
+    <div>
+      <h1>Flowers for every occasion</h1>
+      <p class="sub">당신의 마음을 전하는 오늘의 꽃말</p>
+        <button class="btn btn-primary" id="heroSearch" type="button">추천 보기</button>
+      </div>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- 추천 -->
+    <section class="panel active" id="panel-reco">
+      <h2>오늘의 추천</h2>
+      <div class="cards" id="recoGrid"></div>
+    </section>
+
+    <!-- 꽃다발 추천 (Gemini) -->
+    <section class="panel" id="panel-shops">
+      <h2>꽃다발 추천</h2>
+      <div class="form" style="margin-bottom:12px">
+        <div class="row">
+          <div style="flex:1;min-width:200px">
+            <label>기념일/상황</label>
+            <select id="bqOccasion">
+              <option value="생일">생일</option>
+              <option value="연인기념일">연인기념일</option>
+              <option value="프로포즈">프로포즈</option>
+              <option value="감사">감사</option>
+              <option value="축하">축하(승진/합격/오픈)</option>
+              <option value="위로">위로/응원</option>
+              <option value="집들이">집들이</option>
+              <option value="졸업">졸업/입학</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:200px">
+            <label>분위기/컬러</label>
+            <select id="bqTone">
+              <option value="화사한">화사한</option>
+              <option value="우아한">우아한</option>
+              <option value="러블리한">러블리한</option>
+              <option value="심플한">심플한</option>
+              <option value="비비드">비비드</option>
+              <option value="파스텔">파스텔</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div style="flex:1;min-width:200px">
+            <label>받는 사람/관계</label>
+            <input id="bqRecipient" placeholder="예: 여자친구, 부모님, 동료" />
+          </div>
+          <div style="flex:1;min-width:200px">
+            <label>예산(원)</label>
+            <input id="bqBudget" placeholder="예: 30000" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-primary" id="bouquetGo">추천 받기</button>
+          <button class="btn btn-ghost" id="bouquetClear">초기화</button>
+        </div>
+      </div>
+      <div id="bouquetResult" class="bq-result"></div>
+    </section>
+
+    <!-- 게시판 -->
+    <section class="panel" id="panel-board">
+      <h2>게시판</h2>
+      <div id="postList" class="board-list"></div>
+      <div class="board-actions">
+        <button id="postWriteBtn" class="btn btn-primary">글쓰기</button>
+      </div>
+      <div id="postDetail" style="margin-top:12px"></div>
+      <div id="postForm" class="form" style="display:none; margin-top:12px">
+        <label>제목</label><input id="postTitle" />
+        <label>내용</label><textarea id="postBody" rows="5"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button id="postSubmit" class="btn btn-primary" type="button">저장</button>
+          <button id="postCancel" class="btn btn-ghost" type="button">취소</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 달력 -->
+    <section class="panel" id="panel-calendar">
+      <h2>달력</h2>
+      <div class="calendar" id="calWrap">
+        <div class="cal-head">
+          <button class="btn-ghost" id="prevMonth">◀</button>
+          <strong id="calTitle">YYYY.MM</strong>
+          <button class="btn-ghost" id="nextMonth">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </section>
+
+    <!-- 마이페이지 -->
+    <section class="panel" id="panel-mypage">
+      <h2>마이 페이지</h2>
+      <div class="cards" style="grid-template-columns:1fr">
+        <article class="card"
+          style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;max-width:1200px;margin:0 auto;padding:18px">
+          <div style="text-align:center">
+            <img src="{% static 'accounts/img/birth/사람.jpg' %}" width="140" height="140" style="border-radius:50%"
+              alt="Profile">
+          </div>
+          <div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <strong id="myName" style="font-size:22px">닉네임</strong>
+              <span id="myEmail" class="muted">example@naver.com</span>
+            </div>
+            <div style="margin-top:10px" class="muted">
+              작성한 게시글 수 : <b id="cntPost">0</b> · 작성한 댓글 수 : <b id="cntComment">0</b>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2025 오늘의 꽃말</footer>
+
+  <!-- 메인 기능스크립트 -->
+  <script src="{% static 'accounts/js/main.js' %}"></script>
+</body>
+
+</html>

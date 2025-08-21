@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    {% load static %}
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>검색 결과</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+</head>
+
+<body>
+    <header>
+        <div class="bar">
+            <a href="{% url 'main_search' %}" class="logo">← 돌아가기</a>
+            <span style="font-weight:600;">검색 결과</span>
+        </div>
+    </header>
+
+    <main class="container" style="max-width:960px;margin:20px auto;">
+        {% if query %}
+        <div class="muted" style="margin-bottom:10px">검색어: <b>{{ query }}</b></div>
+        {% endif %}
+
+        {% if results %}
+        <div class="cards">
+            {% for flower in results %}
+            <a class="card" href="{% url 'flower_show' flower.pk %}"
+                style="display:block;color:inherit;text-decoration:none">
+                {% if flower.image %}
+                <img src="{{ flower.image.url }}" alt="{{ flower.name_kr }}" style="width:100%;border-radius:12px;">
+                {% endif %}
+                <div class="b">
+                    <strong>{{ flower.name_kr }}</strong>
+                    <div class="muted">{{ flower.date }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="margin-top:20px;">검색 결과가 없습니다.</p>
+        {% if scraped_results and scraped_results|length %}
+        <h3 style="margin-top:20px">원예원 검색 결과</h3>
+        <div class="cards">
+            {% for it in scraped_results %}
+            <a class="card" href="{% url 'flower_by_date' it.date_mm it.date_dd %}"
+                style="display:block;color:inherit;text-decoration:none">
+                {% if it.image %}
+                <img src="{{ it.image }}" alt="{{ it.name }}">
+                {% endif %}
+                <div class="b">
+                    <strong>{{ it.name }}</strong>
+                    <div class="muted">{{ it.date }} · {{ it.meaning }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+    </main>
+</body>
+
+</html>

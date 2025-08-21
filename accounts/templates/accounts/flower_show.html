@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    {% load static %}
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ flower.name_kr }} | 꽃 상세</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+    <style>
+        .detail-wrap {
+            max-width: 980px;
+            margin: 20px auto;
+            padding: 0 16px
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 480px 1fr;
+            gap: 18px;
+            align-items: start
+        }
+
+        .detail-img {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow)
+        }
+
+        .detail-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 16px
+        }
+
+        .kv {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 10px;
+            line-height: 1.7
+        }
+
+        .kv dt {
+            color: var(--muted)
+        }
+
+        @media (max-width:1100px) {
+            .detail-grid {
+                grid-template-columns: 400px 1fr
+            }
+        }
+
+        @media (max-width:920px) {
+            .detail-grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="bar">
+            <a href="{% url 'flower_detail' %}?q={{ flower.name_kr|urlencode }}" class="logo">← 결과로</a>
+            <span style="font-weight:600;">{{ flower.name_kr }}</span>
+        </div>
+    </header>
+
+    <main class="detail-wrap">
+        <div class="detail-grid">
+            <figure class="detail-img">
+                {% if flower.image %}
+                <img src="{{ flower.image.url }}" alt="{{ flower.name_kr }}" style="width:100%;display:block">
+                {% elif image_url %}
+                <img src="{{ image_url }}" alt="{{ flower.name_kr }}" style="width:100%;display:block">
+                {% else %}
+                <img src="https://placehold.co/800x600?text=No+Image" alt="No image" style="width:100%;display:block">
+                {% endif %}
+            </figure>
+            <section class="detail-card">
+                <h2 style="margin:0 0 8px">{{ flower.name_kr }}</h2>
+                {% if flower.scientific_name %}
+                <div class="muted" style="margin-bottom:10px">학명: {{ flower.scientific_name }}</div>
+                {% endif %}
+                {% if flower.meaning %}
+                <p style="white-space:pre-wrap;margin-top:10px">{{ flower.meaning }}</p>
+                {% endif %}
+                <dl class="kv" style="margin-top:14px">
+                    <dt>기념일</dt>
+                    <dd>{{ flower.date }}</dd>
+                </dl>
+            </section>
+        </div>
+    </main>
+</body>
+
+</html>

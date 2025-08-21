@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  {% load static %}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>로그인 | 오늘의 꽃말</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=SUIT:wght@400;600;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}" />
+</head>
+
+<body class="auth-body">
+  <div class="auth-box">
+    <h1 class="auth-title">오늘의 꽃말</h1>
+    <p class="auth-sub">로그인 후 이용할 수 있어요</p>
+
+    <input id="login_email" type="email" class="input" placeholder="이메일" autocomplete="username" />
+    <input id="login_pw" type="password" class="input" placeholder="비밀번호" autocomplete="current-password" />
+    <button id="loginBtn" class="btn btn-primary">로그인</button>
+
+    <p class="muted small mt-12">
+      계정이 없나요? <a href="{% url 'signup' %}" class="link">회원가입</a>
+    </p>
+  </div>
+
+  <script src="{% static 'accounts/js/auth.js' %}"></script>
+  <script>
+    // 이미 로그인 상태면 메인으로
+    if (isLoggedIn()) { window.location.href = "{% url 'main_search' %}"; }
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('login_email').value.trim();
+      const pw = document.getElementById('login_pw').value.trim();
+      if (!email || !pw) return alert('이메일과 비밀번호를 입력하세요.');
+      try {
+        const r = await fetch('/api/auth/login/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }) });
+        const d = await r.json();
+        if (!d.ok) return alert('이메일 또는 비밀번호가 올바르지 않습니다.');
+        window.location.href = "{% url 'main_search' %}";
+      } catch { alert('로그인 실패'); }
+    });
+
+    // Enter 키로 로그인
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+  </script>
+</body>
+
+</html>
